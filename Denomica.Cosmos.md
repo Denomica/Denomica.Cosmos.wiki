@@ -4,7 +4,7 @@ Provides the basic functionalities that most of the other libraries depend on. T
 
 ## Getting Started
 
-Follow the simple steps below to get started with Denomica.Cosmos in your application.
+Follow the simple steps below to get started with `Denomica.Cosmos` in your application.
 
 ### Install the Nuget Package
 
@@ -12,7 +12,7 @@ The library is available on Nuget at https://www.nuget.org/packages/Denomica.Cos
 
 ### Configuration
 
-Denomica.Cosmos supports dependency injection, so it is pretty easy to add the necessary services to your application's service collection. The following code shows the most minimal setup that is required.
+`Denomica.Cosmos` supports dependency injection, so it is pretty easy to add the necessary services to your application's service collection. The following code shows the most minimal setup that is required.
 
 ``` C#
 using Microsoft.Extensions.DependencyInjection;
@@ -32,7 +32,7 @@ var provider = new ServiceCollection()
 
 The `AddCosmosServices()` method returns an instance of a [`CosmosServicesBuilder`](./Denomica.Cosmos.Configuration.CosmosServicesBuilder) class. You can use this instance to further customize how you want the Cosmos DB SDK to behave.
 
-The example below shows you how you can customize the CosmosClientOptions used by the Cosmos DB SDK in your application.
+The example below shows you how you can customize the `CosmosClientOptions` used by the Cosmos DB SDK in your application.
 
 ``` C#
 using Microsoft.Extensions.DependencyInjection;
@@ -52,48 +52,10 @@ var provider = new ServiceCollection()
     .BuildServiceProvider();
 ```
 
-## Working With Data
+## Main Classes
 
-One of the main classes in Denomica.Cosmos is the `Denomica.Cosmos.ContainerAdapter` class. This class wraps around the Microsoft.Azure.Cosmos.Container class and provides several utilities that make working with data stored in Cosmos DB much easier.
+The `Denomica.Cosmos` library defines the following classes that facilitate reading and writing data in a Cosmos DB container.
 
-The ContainerAdapter provides you with the following methods. Each of these methods have several overloads to cover different needs.
-
-- [`UpsertItemAsync`](./Denomica.Cosmos.ContainerAdapter.UpsertItemAsync) - Insert new or update existing item.
-- [`DeleteItemAsync`](./Denomica.Cosmos.ContainerAdapter.DeleteItemAsync) - Delete an item.
-- [`FirstOrDefaultAsync`](./Denomica.Cosmos.ContainerAdapter.FirstOrDefaultAsync) - Returns the first item that matches a query, or the default for the requested type if no item matched the query.
-- [`PageItemsAsync`](./Denomica.Cosmos.ContainerAdapter.PageItemsAsync) - Returns a set of items that match a query. Allows you to return the next set of items using the continuation token from the previous method call.
-- [`EnumItemsAsync`](./Denomica.Cosmos.ContainerAdapter.EnumItemsAsync) - Returns an IAsyncEnumerable instance that allows you to asynchronously enumerate over all of the items matching the given query.
-
-Check the links for details on each of these methods.
-
-The code sample below shows you how to get a hold of the ContainerAdapter instance you have configured in your application.
-
-``` C#
-using Microsoft.Extensions.DependencyInjection;
-using Denomica.Cosmos;
-
-var provider = new ServiceCollection()
-    // Skipping configuration for simplicity.
-    // See above for details.
-    .BuildServiceProvider();
-
-var adapter = provider.GetRequiredService<ContainerAdapter>();
-```
-
-You can of course inject the ContainerAdapter into your own service classes too, as shown below, and then register your service class in your service collection like you normally do.
-
-``` C#
-using Denomica.Cosmos;
-
-public class MyServiceClass
-{
-    public MyServiceClass(ContainerAdapter adapter)
-    {
-        this.Adapter = adapter 
-            ?? throw new ArgumentNullException(nameof(adapter));
-    }
-
-    private readonly ContainerAdapter Adapter;
-}
-```
-
+- [`ContainerAdapter`](./Denomica.Cosmos.ContainerAdapter) - The most important class that you use in your application to read and write data. Wraps the [`Microsoft.Azure.Cosmos.Container`](https://learn.microsoft.com/dotnet/api/microsoft.azure.cosmos.container) class and provides additional functionality to make it easier to work with your data.
+- [`QueryDefinitionBuilder`](./Denomica.Cosmos.QueryDefinitionBuilder) - A builder class for building instances of the [`Microsoft.Azure.Cosmos.QueryDefinition`](https://learn.microsoft.com/dotnet/api/microsoft.azure.cosmos.querydefinition) class.
+- [`CosmosServicesBuilder`](./Denomica.Cosmos.Configuration.CosmosServicesBuilder) - Configuration builder that assists you in configuring `Denomica.Cosmos` to fit your application's needs.

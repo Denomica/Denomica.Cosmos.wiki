@@ -1,2 +1,3 @@
 # Denomica.Cosmos.SchemaOrg
 
+The initial version of this library is still being developed. More documentation will be available later...

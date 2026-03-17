@@ -2,30 +2,77 @@
 
 A set of .NET libraries that facilitate working with data in Azure Cosmos DB.
 
-## Navigation
+## Getting Started
 
-- [Home](./Home)
-- [Denomica.Cosmos](./Denomica.Cosmos)
-- [Denomica.Cosmos.Configuration.CosmosServicesBuilder](./Denomica.Cosmos.Configuration.CosmosServicesBuilder)
-- [Denomica.Cosmos.ContainerAdapter](./Denomica.Cosmos.ContainerAdapter)
-- [Denomica.Cosmos.QueryDefinitionBuilder](./Denomica.Cosmos.QueryDefinitionBuilder)
-- [Denomica.Cosmos.Model](./Denomica.Cosmos.Model)
-- [Denomica.Cosmos.Odata](./Denomica.Cosmos.Odata)
+You only need three things to begin:
 
-## List of Libraries in This Wiki Pass
+1. Install the `Denomica.Cosmos` package.
+2. Register services with `AddCosmosServices()`.
+3. Resolve `ContainerAdapter` from DI and start querying/upserting.
 
-- [`Denomica.Cosmos`](./Denomica.Cosmos) - Provides the basic functionalities that most of the other libraries depend on. This is the library that you will also be using in most of your applications.
-- [`Denomica.Cosmos.Model`](./Denomica.Cosmos.Model) - Provides a set of model classes that are designed to work as base classes for your own model classes. These model classes provide much of the boilerplate code that you otherwise would put in your own model classes.
-- [`Denomica.Cosmos.Odata`](./Denomica.Cosmos.Odata) - Provides functionality to turn OData query string parameters into instances of the [`QueryDefinition`](https://learn.microsoft.com/dotnet/api/microsoft.azure.cosmos.querydefinition) class defined in [`Microsoft.Azure.Cosmos`](https://www.nuget.org/packages/Microsoft.Azure.Cosmos).
+``` C#
+using Denomica.Cosmos;
+using Microsoft.Extensions.DependencyInjection;
 
-## Available on Nuget
+var provider = new ServiceCollection()
+	.AddCosmosServices()
+	.WithContainerAdapter((opt, sp) =>
+	{
+		opt.ConnectionString = "<connection-or-endpoint>";
+		opt.DatabaseId = "<database-id>";
+		opt.ContainerId = "<container-id>";
+	})
+	.Services
+	.BuildServiceProvider();
 
-These libraries are all available on Nuget.
+var adapter = provider.GetRequiredService<ContainerAdapter>();
+```
 
-- [`Denomica.Cosmos`](https://www.nuget.org/packages/Denomica.Cosmos)
-- [`Denomica.Cosmos.Model`](https://www.nuget.org/packages/Denomica.Cosmos.Model)
-- [`Denomica.Cosmos.Odata`](https://www.nuget.org/packages/Denomica.Cosmos.Odata)
+## Authentication Options
 
-## Notes
+### AccountKey Authentication
 
-- The SchemaOrg package is intentionally excluded from this wiki navigation for now.
+Use a full Cosmos connection string that includes `AccountKey`.
+
+``` C#
+using Denomica.Cosmos;
+using Microsoft.Extensions.DependencyInjection;
+
+var provider = new ServiceCollection()
+	.AddCosmosServices()
+	.WithContainerAdapter((opt, sp) =>
+	{
+		opt.ConnectionString = "AccountEndpoint=https://<account>.documents.azure.com:443/;AccountKey=<key>;";
+		opt.DatabaseId = "<database-id>";
+		opt.ContainerId = "<container-id>";
+	})
+	.Services
+	.BuildServiceProvider();
+```
+
+### TokenCredential Authentication
+
+Use endpoint-style input and register a token credential.
+
+``` C#
+using Denomica.Cosmos;
+using Microsoft.Extensions.DependencyInjection;
+
+var provider = new ServiceCollection()
+	.AddCosmosServices()
+	.AddDefaultTokenCredential()
+	.WithContainerAdapter((opt, sp) =>
+	{
+		opt.ConnectionString = "https://<account>.documents.azure.com:443/";
+		opt.DatabaseId = "<database-id>";
+		opt.ContainerId = "<container-id>";
+	})
+	.Services
+	.BuildServiceProvider();
+```
+
+## Next Steps
+
+- Package list: [NuGet Packages](./Nuget-Packages)
+- Core package overview: [Denomica.Cosmos](./Denomica.Cosmos)
+- Service registration details: [CosmosServicesBuilder](./Denomica.Cosmos.Configuration.CosmosServicesBuilder)

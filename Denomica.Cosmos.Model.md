@@ -2,6 +2,10 @@
 
 This library defines a set of model classes that you can use as base for your own model classes. They are designed to work as model classes for data stored in Azure Cosmos DB.
 
+## When to Use
+
+Use this package when you want reusable base classes for Cosmos documents, including optional timestamp fields and synthetic partition key composition.
+
 The classes are described in the chapters below.
 
 ## DocumentBase Class
@@ -14,7 +18,7 @@ The base class for all other model classes. The `DocumentBase` class defines the
 In addition to these properties, the DocumentBase class also defines the following methods.
 
 - `GetProperty<T>()` (several overloads) - Returns the value of a named property, or a default value that you can specify in the overloaded versions.
-- `SetProperty<T>()` - Sets the value of a named property.
+- `SetProperty<T>()` - Sets the value of a named property and returns `true` when the property value changed.
 - `OnPropertyValueChanged` - Called when the value of a named property has changed.
 
 It is highly recommended to use the `GetProperty` and `SetProperty` methods in the getters and setters on your custom model classes. Especially if you use the `SyntheticPartitionKeyDocumentBase` class it is imperative to use these methods in order for that base class to work properly.
@@ -92,3 +96,8 @@ The event arguments class for the `OnPropertyValueChanged` method in the `Docume
 ### VectorEmbedding Class
 
 A class that you can use to store vector embeddings for your model classes. This is useful if you want to leverage the [Vector Search feature in Cosmos DB](https://learn.microsoft.com/azure/cosmos-db/nosql/vector-search). You can read more about Cosmos DB Vector Search in this blog article: [Cosmos DB Vector Search – An Introduction](https://mikaberglund.com/cosmos-db-vector-search-an-introduction/)
+
+## Related Pages
+
+- [`Denomica.Cosmos`](./Denomica.Cosmos)
+- [`Denomica.Cosmos.ContainerAdapter`](./Denomica.Cosmos.ContainerAdapter)
